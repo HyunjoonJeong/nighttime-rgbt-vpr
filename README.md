@@ -67,67 +67,22 @@ python run_ms2.py --mode check --input_modality rgbt \
   --datasets_folder "$DATASETS_FOLDER" --ms2_root "$MS2_ROOT"
 ```
 
-## 사용한 Docker·Python 환경
+## 실험 환경
 
-실험에 사용한 컨테이너 이름은 `hjjeong_salad`, 이미지 태그는 `hjjeong/salad:12.1.1-devel-ubuntu22.04`, 컨테이너 안의 Conda 환경 이름은 `SALAD`입니다. 다음 버전은 해당 컨테이너에서 확인한 값입니다.
+실험은 Docker 이미지 `hjjeong/salad:12.1.1-devel-ubuntu22.04`의 `SALAD` Conda 환경에서 수행했습니다. 당시 컨테이너에서 확인한 주요 버전은 다음과 같습니다.
 
-| 구성 요소 | 확인한 버전 |
+| 구성 요소 | 버전 |
 | --- | --- |
 | Python | 3.10.22 |
-| PyTorch / PyTorch CUDA | 2.1.0 / 12.1 |
+| PyTorch / CUDA | 2.1.0 / 12.1 |
 | Torchvision | 0.16.0 |
-| OpenCV (`opencv-python-headless`) | 4.10.0 (`4.10.0.84`) |
+| OpenCV | 4.10.0 (`opencv-python-headless==4.10.0.84`) |
 | NumPy | 1.26.4 |
 | xFormers | 0.0.22.post7 |
 | FAISS GPU | 1.7.2 |
 | PyTorch Lightning / Metric Learning | 2.1.2 / 2.3.0 |
-| SciPy / scikit-learn | 1.15.3 / 1.7.2 |
-| TensorBoard / tqdm | 2.21.0 / 4.70.1 |
 
-이미지 태그는 사용자의 컨테이너에서 확인한 이름이며, 공개 레지스트리에서 내려받을 수 있는지는 확인하지 않았습니다. 원본 소스에는 Dockerfile이나 이미지 다이제스트가 없어 컨테이너 자체를 동일하게 재구축하는 방법은 포함되지 않습니다. `environment.yml`은 새 환경을 만드는 별도의 최소 명세로, 위 `SALAD` 환경의 정확한 잠금 파일은 아닙니다. 제공된 `nvidia-smi` 출력에는 GPU 모델과 드라이버 버전이 없어서 이 정보는 표에 넣지 않았습니다.
-
-### 이미 실행 중인 컨테이너를 사용할 때
-
-호스트에서 컨테이너에 접속하고, 그 안에 GitHub 저장소가 있는 위치로 이동해 기존 `SALAD` 환경을 활성화합니다.
-
-```bash
-docker exec -it hjjeong_salad bash
-source /opt/conda/etc/profile.d/conda.sh
-conda activate SALAD
-cd /path/to/nighttime-rgbt-vpr
-GPU=0 KIND=rgbt IRAUX=0 CLUSTER_MASS=1.0 NAME=kaist_rgbt_night_joint bash scripts/run_kaist.sh
-```
-
-저장소의 `weights/dino_salad.ckpt`와 앞 절에 적은 데이터·분할 파일 경로를 준비해야 합니다. `GPU`에는 컨테이너 안에서 보이는 장치 번호를 지정하세요. 나머지 세 방법의 명령은 위 실험 표에 있습니다.
-
-### 새 컨테이너에서 시작할 때
-
-다음은 **Conda가 설치된 GPU 이미지**가 있고 해당 이미지에 필요한 패키지를 설치할 수 있다는 전제의 실행 예시입니다. 이미지 태그와 호스트의 데이터 경로를 실제 환경에 맞게 지정하세요. 저장소 폴더를 연결하므로 `logs/` 출력도 호스트에 남습니다.
-
-```bash
-export GPU_CONDA_IMAGE=hjjeong/salad:12.1.1-devel-ubuntu22.04
-docker run --rm -it --gpus all --shm-size=8g \
-  -v "$PWD":/workspace/nighttime-rgbt-vpr \
-  -v /host/path/to/sthereo:/data/sthereo:ro \
-  -v /host/path/to/MS2dataset/sync_data:/data/ms2:ro \
-  -v /host/path/to/split-metadata-root:/data/splits:ro \
-  -w /workspace/nighttime-rgbt-vpr \
-  -e STHEREO_ROOT=/data/sthereo \
-  -e MS2_ROOT=/data/ms2 \
-  -e DATASETS_FOLDER=/data/splits \
-  "$GPU_CONDA_IMAGE" bash
-```
-
-이미지 안에 `SALAD` 환경이 들어 있으면 위와 같이 활성화하고, 없으면 컨테이너 안에서 새 환경을 만듭니다.
-
-```bash
-source /opt/conda/etc/profile.d/conda.sh
-conda env create -f environment.yml
-conda activate nighttime-rgbt-vpr
-GPU=0 KIND=rgbt IRAUX=0 CLUSTER_MASS=1.0 NAME=kaist_rgbt_night_joint bash scripts/run_kaist.sh
-```
-
-위 예시에서는 분할 `.mat` 파일이 `/data/splits/save_mat/...`에 있어야 합니다. 호스트와 컨테이너의 GPU 연결도 미리 설정되어 있어야 합니다.
+이미지 태그의 공개 여부와 정확한 이미지 다이제스트는 확인되지 않았습니다. 저장소의 `environment.yml`은 별도로 환경을 구성하기 위한 파일이며, 이 실험 환경의 완전한 잠금 파일은 아닙니다.
 
 ## 공통 학습 및 평가 설정
 
