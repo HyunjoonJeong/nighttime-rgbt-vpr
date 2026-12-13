@@ -39,6 +39,11 @@ conda activate nighttime-rgbt-vpr
 
 기본 설정에서는 CUDA를 사용합니다. 모델을 생성할 때 `torch.hub`가 DINOv2 ViT-B/14 구조를 불러옵니다. 해당 다운로드를 허용하거나 Torch Hub 캐시를 미리 준비하세요. [SALAD 원 저장소](https://github.com/serizba/salad)의 공식 DINOv2 SALAD 체크포인트를 받아 `weights/dino_salad.ckpt`에 저장하세요. 데이터 영상과 사전학습 가중치는 Git에 포함하지 않았습니다.
 
+### 데이터 다운로드와 분할 파일
+
+1. **STheReO:** [데이터셋 공식 다운로드 페이지](https://sites.google.com/view/rpmsthereo/download)에서 KAIST, SNU, Valley의 Morning·Afternoon·Evening 주행 데이터를 받으세요. 원본 그대로 [RGB-Thermal-VPR의 학습 분할 노트북](https://github.com/HITSZ-NRSL/RGB-Thermal-VPR/blob/main/Dataset/STheReO_train_split.ipynb)과 [평가 분할 노트북](https://github.com/HITSZ-NRSL/RGB-Thermal-VPR/blob/main/Dataset/STheReO_test_split.ipynb)을 실행하려면 세 시간대가 모두 필요합니다. 노트북의 `dataset_dir`, `save_path`, `seq`를 본인 경로에 맞춰 설정하고, KAIST의 학습 `.mat`과 SNU·Valley의 평가 `.mat`을 아래 위치에 배치하세요. 노트북에 기록되는 영상 경로가 로더의 `STHEREO_ROOT` 치환에 맞으려면 경로 중 `/sthereo/` 부분을 소문자로 유지하세요.
+2. **MS²:** [데이터셋 공식 신청 페이지](https://sites.google.com/view/multi-spectral-stereo-dataset/download)의 설문을 제출하면 다운로드 링크를 안내받습니다. Residential·Urban의 필요한 아침 DB와 야간 검색 주행을 받아 `sync_data/` 디렉터리를 준비하세요. 이 저장소가 사용하는 `ms2_test.mat`은 원본 영상 다운로드만으로 생기지 않으며, **사용한 실험 분할 파일을 별도로 확보해야 합니다.** 현재 저장소에는 MS²용 분할 파일이나 생성 코드가 없으므로 공식 데이터만 내려받아서는 네 장소 평가를 바로 실행할 수 없습니다.
+
 데이터 로더는 `dbStruct`가 들어 있는 분할 정보 파일을 사용합니다. STheReO에는 `db_rgb`, `db_pose`, `q_rgb_evening`, `q_t_evening`, `q_pose_evening` 등의 키가 필요하며, MS²에는 대응하는 `nighttime` 키가 필요합니다. 이 `.mat` 파일은 **실행에 반드시 필요하지만 저장소에서 생성하지 않습니다**. 예상 위치는 다음과 같습니다.
 
 ```text
@@ -58,7 +63,7 @@ export DATASETS_FOLDER=/path/to/split-metadata-root
 export PRETRAINED=/path/to/dino_salad.ckpt
 ```
 
-STheReO 데이터와 해당 `.mat` 분할 파일은 별도로 준비해야 합니다. `tools/alignment_30m/alignment_params.json`에는 로더가 사용하는 C0–T0 정렬용 30 m 평면 및 ECC 보정 매개변수가 있습니다. 모델을 로딩하기 전에 아래 명령으로 데이터 접근을 먼저 확인할 수 있습니다.
+`tools/alignment_30m/alignment_params.json`에는 로더가 사용하는 C0–T0 정렬용 30 m 평면 및 ECC 보정 매개변수가 있습니다. 모델을 로딩하기 전에 아래 명령으로 데이터 접근을 먼저 확인할 수 있습니다.
 
 ```bash
 python run_ms2.py --mode check --input_modality rgbt \
