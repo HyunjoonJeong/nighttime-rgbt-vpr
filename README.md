@@ -67,6 +67,37 @@ python run_ms2.py --mode check --input_modality rgbt \
   --datasets_folder "$DATASETS_FOLDER" --ms2_root "$MS2_ROOT"
 ```
 
+## Docker에서 실행
+
+원본 소스에는 Dockerfile과 사용한 Docker 이미지 태그가 포함되어 있지 않습니다. 다음은 **Conda가 설치되어 있고 NVIDIA GPU를 사용할 수 있는 기존 컨테이너 이미지**에서 이 저장소를 실행하는 예시입니다. 실제 사용한 과거 컨테이너의 재현 명세는 아닙니다. 호스트에는 GPU를 컨테이너에 연결할 수 있는 Docker 환경이 필요합니다.
+
+호스트에서 저장소 최상위 폴더로 이동한 뒤, 이미지 이름과 세 데이터 경로를 실제 환경에 맞게 바꿔 실행하세요. `weights/dino_salad.ckpt`는 먼저 이 저장소의 `weights/`에 넣어 두세요. 소스 폴더를 연결하므로 실행 로그도 호스트의 `logs/`에 남습니다.
+
+```bash
+export GPU_CONDA_IMAGE=your-gpu-conda-image:tag
+docker run --rm -it --gpus all --shm-size=8g \
+  -v "$PWD":/workspace/nighttime-rgbt-vpr \
+  -v /host/path/to/sthereo:/data/sthereo:ro \
+  -v /host/path/to/MS2dataset/sync_data:/data/ms2:ro \
+  -v /host/path/to/split-metadata-root:/data/splits:ro \
+  -w /workspace/nighttime-rgbt-vpr \
+  -e STHEREO_ROOT=/data/sthereo \
+  -e MS2_ROOT=/data/ms2 \
+  -e DATASETS_FOLDER=/data/splits \
+  "$GPU_CONDA_IMAGE" bash
+```
+
+컨테이너 안에서 Conda 환경을 만들고 아래처럼 학습을 실행합니다. `/data/splits/save_mat/...`에 앞 절의 `.mat` 파일이 있어야 합니다. 이미 필요한 Python 패키지가 설치된 환경이라면 환경 생성은 생략할 수 있습니다.
+
+```bash
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda env create -f environment.yml
+conda activate nighttime-rgbt-vpr
+GPU=0 KIND=rgbt IRAUX=0 CLUSTER_MASS=1.0 NAME=kaist_rgbt_night_joint bash scripts/run_kaist.sh
+```
+
+`GPU`에는 컨테이너 안에서 보이는 장치 번호를 사용하세요. 다른 세 방법의 실행 명령은 위의 실험 표에 있습니다.
+
 ## 공통 학습 및 평가 설정
 
 두 스크립트 모두 triplet loss, 학습률 `3e-6`, 사용 중인 각 백본의 마지막 4개 DINOv2 블록 학습, 배치 크기 4, 에폭당 최대 5,000개 검색 영상, 검색 영상당 채굴한 오답 10개, 최대 50에폭, patience 5, 입력 크기 224×224, 고정된 영상 정렬을 사용합니다. 정답은 거리 10 m 이내로 정의하고, 25 m 이내 후보는 오답에서 제외합니다. 채굴과 평가에 사용하는 RGB DB 기술자는 **현재 학습 중인 모델**로 다시 추출합니다.
