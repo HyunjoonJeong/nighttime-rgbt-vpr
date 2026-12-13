@@ -1,0 +1,29 @@
+# Local datasets, split files and pretrained/trained weights
+Datasets/
+datasets/
+weights/
+*.pth
+*.ckpt
+*.pt
+*.mat
+
+# Experiment outputs and local configuration
+logs/
+evaluation/
+results_jwkim/
+.env
+.env.*
+*.local
+
+# Python and editor files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.vscode/
+.DS_Store
+
+# Bundled archives and exploratory outputs
+*.tar.gz
+*.zip
+*.csv
