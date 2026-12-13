@@ -17,7 +17,7 @@
 | 전역 기술자 결합 | RGB·열영상의 독립적인 SALAD 기술자를 L2 정규화 후 합산 | `GPU=0 KIND=rgbt NAME=kaist_rgbt_night_latefusion bash scripts/train_ms2_latefusion.sh` |
 | 패치 공동 집계(제안 방법) | RGB·열영상 패치를 하나의 최적 수송 과정에서 할당 | `GPU=0 KIND=rgbt IRAUX=0 CLUSTER_MASS=1.0 NAME=kaist_rgbt_night_joint bash scripts/run_kaist.sh` |
 
-기존 보관본의 공동 집계 모델은 RGB·열영상 검색 영상에 대한 `cluster_mass=2.5`가 코드에 고정되어 있었습니다. 현재는 `CLUSTER_MASS`로 지정할 수 있으며, 위 명령은 **주 실험 설정인 1.0**을 명시합니다. RGB 데이터베이스 인코딩에는 항상 1.0을 사용합니다. 예전 실험과 수치를 비교할 때는 해당 실행의 `args.json`을 확인하세요. 선택적으로 사용할 수 있는 `IRAUX` 보조 손실 분기는 논문의 네 가지 방법을 비교한 표에는 포함되지 않습니다.
+제공받은 원본 소스에는 RGB·열영상 검색 영상에 대한 `cluster_mass=2.5`가 `ms2_model.py`에 직접 적혀 있었습니다. 현재 저장소에서는 `CLUSTER_MASS`로 지정하며, 위 명령의 `1.0`은 **새 실행을 위한 예시 설정**입니다. 원본 소스로 학습한 실행을 같은 조건으로 재현하려면 `CLUSTER_MASS=2.5`를 지정하세요. RGB 데이터베이스와 열영상 보조 분기는 질량 1.0을 사용합니다. 다만 아래에 기록한 과거 결과가 실제로 어느 값에서 나왔는지는 당시 실행에 사용한 코드·로그가 있어야 확정할 수 있습니다. 원본 `args.json`에는 질량 설정이 없었습니다. 선택적으로 사용할 수 있는 `IRAUX` 보조 손실 분기는 논문의 네 가지 방법을 비교한 표에는 포함되지 않습니다.
 
 과제에서 기록한 R@1(%) 결과는 다음과 같습니다.
 
@@ -87,7 +87,7 @@ CUDA_VISIBLE_DEVICES=0 python run_ms2_latefusion.py --mode eval --input_modality
   --save_dir eval_ir
 ```
 
-기본값과 다른 데이터 위치를 사용하면 `--datasets_folder`, `--ms2_root`도 지정하세요. STheReO 영상의 위치는 `STHEREO_ROOT`로 지정합니다. 이전 체크포인트에는 `cluster_mass` 설정이 저장되지 않았을 수 있습니다. 그 경우 해당 모델을 학습할 때 사용한 값을 명시하세요.
+기본값과 다른 데이터 위치를 사용하면 `--datasets_folder`, `--ms2_root`도 지정하세요. STheReO 영상의 위치는 `STHEREO_ROOT`로 지정합니다. 원본 코드로 생성한 체크포인트에는 `cluster_mass` 설정이 저장되지 않으므로, 평가할 때 학습 당시 코드에서 사용한 값을 직접 명시해야 합니다. 원본 압축 파일의 RGB·열영상 경로 값은 2.5입니다.
 
 ## 파일 안내
 
